@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Meniscal Risk v2.2</title>
+  <style>
+    :root{
+      --bg:#f6f7fb; --card:#ffffff; --soft:#eef2f7; --line:#d8dee8; --text:#0f172a; --muted:#64748b;
+      --accent:#0f172a; --okbg:#dcfce7; --oktx:#166534; --lowbg:#ecfccb; --lowtx:#3f6212;
+      --modbg:#fef3c7; --modtx:#92400e; --highbg:#fee2e2; --hightx:#b91c1c; --vhighbg:#fae8ff;
+      --vhightx:#86198f; --shadow:0 14px 40px rgba(15,23,42,.08);
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--text)}
+    .wrap{max-width:1280px;margin:0 auto;padding:22px}
+    .hero,.card{background:var(--card);border:1px solid var(--line);border-radius:32px;box-shadow:var(--shadow)}
+    .hero{padding:24px;margin-bottom:18px}
+    .hero-grid{display:grid;grid-template-columns:1.2fr .9fr;gap:18px;align-items:center}
+    .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+    .chip{display:inline-flex;align-items:center;padding:7px 12px;border-radius:999px;border:1px solid var(--line);font-size:12px;font-weight:800;background:#fff;color:#334155}
+    h1{margin:0 0 10px 0;font-size:36px;line-height:1.05}
+    .sub{margin:0;color:var(--muted);font-size:14px;line-height:1.65;max-width:820px}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+    .stat{background:#fff;border:1px solid var(--line);border-radius:24px;padding:18px}
+    .k{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:800}
+    .vxl{font-size:34px;font-weight:900;margin-top:4px}
+    .vsm{font-size:15px;font-weight:700;margin-top:6px;line-height:1.35}
+    .badge{display:inline-flex;align-items:center;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:800;border:1px solid transparent;margin-top:10px}
+    .muybajo{background:var(--okbg);color:var(--oktx);border-color:#bbf7d0}
+    .bajo{background:var(--lowbg);color:var(--lowtx);border-color:#d9f99d}
+    .moderado{background:var(--modbg);color:var(--modtx);border-color:#fde68a}
+    .alto{background:var(--highbg);color:var(--hightx);border-color:#fecaca}
+    .muyalto{background:var(--vhighbg);color:var(--vhightx);border-color:#f5d0fe}
+    .grid{display:grid;grid-template-columns:1.12fr .88fr;gap:18px}
+    .card{padding:22px}
+    .card h2{margin:0 0 6px 0;font-size:24px}
+    .desc{margin:0 0 16px 0;color:var(--muted);font-size:14px;line-height:1.6}
+    .form-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+    .field{display:flex;flex-direction:column;gap:7px}
+    .field label{font-size:13px;font-weight:800;color:#334155}
+    select,input[type=number]{width:100%;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:#fff;font-size:14px;color:var(--text);outline:none}
+    .toggle{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:#fff;border:1px solid var(--line);border-radius:16px}
+    .toggle span{font-size:14px;color:#334155}
+    .switch{position:relative;width:48px;height:28px;display:inline-block}
+    .switch input{opacity:0;width:0;height:0}
+    .slider{position:absolute;inset:0;cursor:pointer;background:#cbd5e1;border-radius:999px;transition:.2s}
+    .slider:before{content:"";position:absolute;height:22px;width:22px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+    .switch input:checked + .slider{background:#0f172a}
+    .switch input:checked + .slider:before{transform:translateX(20px)}
+    .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+    .btn{appearance:none;border:1px solid var(--line);background:#fff;color:var(--text);padding:12px 16px;border-radius:16px;font-size:14px;font-weight:800;cursor:pointer}
+    .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+    .stack{display:flex;flex-direction:column;gap:14px}
+    .soft{background:var(--soft);border-radius:24px;padding:18px}
+    .score{font-size:70px;font-weight:900;line-height:1;margin:8px 0}
+    .small{font-size:13px;color:var(--muted)}
+    .result-line{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+    .list{display:flex;flex-direction:column;gap:10px}
+    .item{background:#fff;border:1px solid var(--line);padding:13px 14px;border-radius:16px;font-size:14px;line-height:1.55;color:#334155}
+    .warning{border:1px dashed #f59e0b;background:#fffbeb;border-radius:18px;padding:14px;color:#92400e;font-size:14px;line-height:1.55}
+    .foot{margin-top:8px;font-size:12px;color:var(--muted);line-height:1.6}
+    @media (max-width:1080px){.hero-grid,.grid{grid-template-columns:1fr}}
+    @media (max-width:840px){.stats,.form-grid{grid-template-columns:1fr}h1{font-size:30px}.score{font-size:56px}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="chips">
+            <span class="chip">Meniscal Risk v2.2</span>
+            <span class="chip">Eje + lado afectado</span>
+            <span class="chip">Semáforo orientativo</span>
+          </div>
+          <h1>Calculadora meniscal actualizada</h1>
+          <p class="sub">Versión con eje que suma un punto adicional cuando realmente carga el compartimento afectado. Resección 25–50% se mantiene en 2 puntos y &gt;50% o raíz/radial completa en 4 puntos. ICRS se deja, por ahora, en 0–2 = 0, 3 = 1, 4 = 2.</p>
+        </div>
+        <div class="stats">
+          <div class="stat">
+            <div class="k">Score</div>
+            <div class="vxl" id="heroScore">0</div>
+            <span class="badge muybajo" id="heroBadge">Nivel 1 · Muy bajo · &lt;10%</span>
+          </div>
+          <div class="stat">
+            <div class="k">Lectura</div>
+            <div class="vsm" id="heroReading">Perfil de riesgo muy bajo.</div>
+          </div>
+          <div class="stat">
+            <div class="k">Bandera biomecánica</div>
+            <div class="vsm" id="heroRedFlag">No activada</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="grid">
+      <section class="card">
+        <h2>Variables</h2>
+        <p class="desc">El eje suma según grados y agrega 1 punto extra si realmente carga el compartimento afectado.</p>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="compartment">Compartimento afectado</label>
+            <select id="compartment">
+              <option value="medial">Medial</option>
+              <option value="lateral">Lateral</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="resection">Resección meniscal</label>
+            <select id="resection">
+              <option value="0">&lt;15%</option>
+              <option value="1">15–25%</option>
+              <option value="2" selected>25–50%</option>
+              <option value="4">&gt;50% o raíz/radial completa</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="cartilage">Cartílago (ICRS)</label>
+            <select id="cartilage">
+              <option value="0">ICRS 0–2</option>
+              <option value="1">ICRS 3</option>
+              <option value="2">ICRS 4</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="axis">Eje coronal (°)</label>
+            <input id="axis" type="number" min="0" max="15" step="0.5" value="5" />
+          </div>
+
+          <div class="field">
+            <label for="extrusion">Extrusión meniscal</label>
+            <select id="extrusion">
+              <option value="0" selected>&lt;2 mm</option>
+              <option value="1">2–3 mm</option>
+              <option value="2">&gt;3 mm</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="bmi">IMC</label>
+            <select id="bmi">
+              <option value="0" selected>&lt;25</option>
+              <option value="1">25–29.9</option>
+              <option value="2">30–34.9</option>
+              <option value="3">≥35</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="age">Edad</label>
+            <select id="age">
+              <option value="0">&lt;30 años</option>
+              <option value="1">30–45 años</option>
+              <option value="2" selected>&gt;45 años</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="nature">Naturaleza de la lesión</label>
+            <select id="nature">
+              <option value="0" selected>Traumática</option>
+              <option value="2">Degenerativa</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:16px">
+          <div class="toggle">
+            <span>Eje carga el compartimento afectado</span>
+            <label class="switch"><input id="axisLoads" type="checkbox" checked><span class="slider"></span></label>
+          </div>
+
+          <div class="toggle">
+            <span>Inestabilidad asociada</span>
+            <label class="switch"><input id="instability" type="checkbox"><span class="slider"></span></label>
+          </div>
+        </div>
+
+        <div class="btns">
+          <button class="btn primary" id="btnDemo">Cargar caso demo</button>
+          <button class="btn" id="btnReset">Reiniciar</button>
+        </div>
+      </section>
+
+      <section class="stack">
+        <article class="card">
+          <h2>Resultado</h2>
+          <div class="soft">
+            <div class="small">Score bruto</div>
+            <div class="result-line">
+              <div><div class="score" id="scoreValue">0</div></div>
+              <div><span class="badge muybajo" id="scoreBadge">Nivel 1 · Muy bajo · &lt;10%</span></div>
+            </div>
+          </div>
+
+          <div class="soft" style="margin-top:14px">
+            <div class="small">Lectura</div>
+            <div style="font-size:22px;font-weight:900;margin-top:8px" id="reading">Perfil de riesgo muy bajo.</div>
+          </div>
+
+          <div class="soft" style="margin-top:14px">
+            <div class="small">Sugerencia</div>
+            <div style="font-size:18px;line-height:1.5;margin-top:8px" id="suggestion">Seguimiento estándar, educación de carga y control clínico según evolución.</div>
+          </div>
+
+          <div id="redFlagBox" class="warning" style="display:none;margin-top:14px">
+            <strong>Bandera roja biomecánica.</strong>
+            <span id="redFlagText">Existe riesgo de fracaso biomecánico compartimental. Evaluar estrategia más allá del menisco aislado.</span>
+          </div>
+
+          <div class="list" style="margin-top:14px">
+            <div class="item">Semáforo orientativo: muy bajo, bajo, moderado, alto y muy alto.</div>
+            <div class="item">Porcentaje estimado no validado: úsalo como apoyo de criterio, no como sentencia.</div>
+          </div>
+        </article>
+
+        <article class="card">
+          <h2>Desglose</h2>
+          <div class="list" id="breakdown"></div>
+          <div class="foot">La lectura clínica final debe considerar la combinación entre mecánica, resección, cartílago y contexto del paciente.</div>
+        </article>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+    function axisBasePoints(deg){
+      if(deg < 2) return 0;
+      if(deg < 5) return 1;
+      return 3;
+    }
+
+    function getValues(){
+      return {
+        compartment: $('compartment').value,
+        resection: Number($('resection').value),
+        cartilage: Number($('cartilage').value),
+        axis: Number($('axis').value || 0),
+        extrusion: Number($('extrusion').value),
+        bmi: Number($('bmi').value),
+        age: Number($('age').value),
+        nature: Number($('nature').value),
+        axisLoads: $('axisLoads').checked,
+        instability: $('instability').checked ? 1 : 0
+      };
+    }
+
+    function classify(total){
+      if(total <= 4){
+        return { tone:'muybajo', badge:'Nivel 1 · Muy bajo · <10%', reading:'Perfil de riesgo muy bajo.', suggestion:'Seguimiento estándar, educación de carga y control clínico según evolución.' };
+      }
+      if(total <= 8){
+        return { tone:'bajo', badge:'Nivel 2 · Bajo · 10–20%', reading:'Perfil de riesgo bajo.', suggestion:'Vigilancia clínica, optimizar rehabilitación y evitar sobrecarga innecesaria del compartimento.' };
+      }
+      if(total <= 12){
+        return { tone:'moderado', badge:'Nivel 3 · Moderado · 20–35%', reading:'Perfil de riesgo moderado.', suggestion:'Considerar seguimiento más estricto y reevaluar si el deporte o actividad habitual está favoreciendo sobrecarga del compartimento. En algunos casos, discutir cambio de deporte o menor impacto.' };
+      }
+      if(total <= 16){
+        return { tone:'alto', badge:'Nivel 4 · Alto · 35–55%', reading:'Perfil de riesgo alto.', suggestion:'Sugerir suspensión o reducción importante de deportes de impacto, corregir factores mecánicos cuando corresponda y mantener seguimiento programado.' };
+      }
+      return { tone:'muyalto', badge:'Nivel 5 · Muy alto · >55%', reading:'Perfil de riesgo muy alto.', suggestion:'Indicar seguimiento estructurado y reevaluación formal de eje, espacio articular y lesión condral, considerando eventual tratamiento combinado según el contexto clínico y biomecánico.' };
+    }
+
+    function render(){
+      const v = getValues();
+      const axisBase = axisBasePoints(v.axis);
+      const axisModifier = v.axisLoads ? 1 : 0;
+      const axisTotal = axisBase + axisModifier;
+      const total = v.resection + v.cartilage + axisTotal + v.extrusion + v.bmi + v.age + v.nature + v.instability;
+      const cls = classify(total);
+
+      const redFlagCount = [
+        v.resection === 4,
+        v.cartilage === 2,
+        axisBase === 3 && v.axisLoads,
+        v.extrusion === 2,
+        v.instability === 1
+      ].filter(Boolean).length;
+
+      const redFlag = redFlagCount >= 3;
+
+      $('scoreValue').textContent = total;
+      $('scoreBadge').textContent = cls.badge;
+      $('scoreBadge').className = 'badge ' + cls.tone;
+      $('reading').textContent = cls.reading;
+      $('suggestion').textContent = cls.suggestion;
+
+      $('heroScore').textContent = total;
+      $('heroBadge').textContent = cls.badge;
+      $('heroBadge').className = 'badge ' + cls.tone;
+      $('heroReading').textContent = cls.reading;
+      $('heroRedFlag').textContent = redFlag ? 'Activada' : 'No activada';
+
+      $('redFlagBox').style.display = redFlag ? 'block' : 'none';
+      $('redFlagText').textContent = redFlag ? 'Existe riesgo de fracaso biomecánico compartimental. Evaluar estrategia más allá del menisco aislado.' : '';
+
+      const breakdown = [
+        ['Compartimento afectado', v.compartment === 'medial' ? 'Medial (no suma)' : 'Lateral (no suma)'],
+        ['Resección meniscal', v.resection + ' punto(s)'],
+        ['Cartílago', v.cartilage + ' punto(s)'],
+        ['Eje base', axisBase + ' punto(s)'],
+        ['Modificador por eje cargando compartimento', axisModifier + ' punto(s)'],
+        ['Extrusión', v.extrusion + ' punto(s)'],
+        ['IMC', v.bmi + ' punto(s)'],
+        ['Edad', v.age + ' punto(s)'],
+        ['Naturaleza de la lesión', v.nature + ' punto(s)'],
+        ['Inestabilidad asociada', v.instability + ' punto(s)'],
+        ['Total', total + ' puntos']
+      ];
+
+      $('breakdown').innerHTML = breakdown.map(function(row){
+        return '<div class="item"><strong>' + row[0] + ':</strong> ' + row[1] + '</div>';
+      }).join('');
+    }
+
+    function setDemo(){
+      $('compartment').value = 'medial';
+      $('resection').value = '2';
+      $('cartilage').value = '0';
+      $('axis').value = '5';
+      $('extrusion').value = '0';
+      $('bmi').value = '0';
+      $('age').value = '2';
+      $('nature').value = '0';
+      $('axisLoads').checked = true;
+      $('instability').checked = false;
+      render();
+    }
+
+    function resetForm(){
+      $('compartment').value = 'medial';
+      $('resection').value = '0';
+      $('cartilage').value = '0';
+      $('axis').value = '0';
+      $('extrusion').value = '0';
+      $('bmi').value = '0';
+      $('age').value = '0';
+      $('nature').value = '0';
+      $('axisLoads').checked = false;
+      $('instability').checked = false;
+      render();
+    }
+
+    $$('select,input').forEach(function(el){
+      el.addEventListener('input', render);
+      el.addEventListener('change', render);
+    });
+    $('btnDemo').addEventListener('click', setDemo);
+    $('btnReset').addEventListener('click', resetForm);
+    render();
+  </script>
+</body>
+</html>
